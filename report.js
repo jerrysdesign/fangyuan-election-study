@@ -161,3 +161,79 @@ document.querySelector("#reset").addEventListener("click", () => {
 });
 changeVotesYear();
 drawAllocation(defaultTotal);
+
+const firstMap = document.querySelector("#first-map-svg");
+const firstMapLayer = document.querySelector("#first-map-layer");
+const firstMapPlace = document.querySelector("#first-map-place");
+const firstMapCandidate = document.querySelector("#first-map-candidate");
+const firstMapColors = {
+  "洪進來": "#245d92", "許清安": "#a45330", "陳宗壁": "#447664",
+  "陳建財": "#8f6637", "顏志華": "#815aa0", "洪江懷": "#7a613c",
+  "陳國基": "#8a4d62", "黃雪梨": "#947826", "並列": "#65717b"
+};
+
+function firstMapRates(name, year, candidate) {
+  const {names, rows} = votesByYear[year];
+  const [, valid, ...votes] = rows.find(row => row[0] === name);
+  const count = votes[names.indexOf(candidate)];
+  return {count, rate: count / valid};
+}
+
+function renderFirstMap() {
+  const layer = firstMapLayer.value;
+  const compare = layer === "change";
+  const selected = firstMapPlace.value;
+  const candidate = firstMapCandidate.value;
+  const year = compare ? "2026" : layer;
+  const {rows, names} = votesByYear[year];
+  const getDifference = name => firstMapRates(name, "2026", candidate).rate - firstMapRates(name, "2022", candidate).rate;
+  const maximum = compare ? Math.max(.01, ...rows.map(([name]) => Math.abs(getDifference(name)))) : 1;
+  const legend = new Map();
+  const detail = document.querySelector("#first-map-detail");
+  document.querySelector("#first-map-candidate-field").hidden = !compare;
+
+  for (const path of firstMap.querySelectorAll("path")) {
+    const name = path.dataset.place;
+    const [, valid, ...votes] = rows.find(row => row[0] === name);
+    const high = Math.max(...votes);
+    const winners = names.filter((_, index) => votes[index] === high);
+    const winner = winners.length === 1 ? winners[0] : "並列";
+    const change = compare ? getDifference(name) : 0;
+    const color = compare
+      ? "color-mix(in srgb, " + (change < 0 ? "#aa532f" : "#255a9c") + " " + Math.round(100 * Math.abs(change) / maximum) + "%, #eef1ec)"
+      : firstMapColors[winner];
+    path.style.fill = color;
+    path.classList.toggle("is-selected", name === selected);
+    const points = (change > 0 ? "+" : "") + (change * 100).toFixed(2) + " 個百分點";
+    path.querySelector("title").textContent = name + "村・" + (compare ? points : winners.join("、") + " " + numbers.format(high) + " 票");
+    if (!compare) legend.set(winner, color);
+    if (name !== selected) continue;
+
+    const summary = compare
+      ? candidate + " " + points + "（2026 " + percent.format(firstMapRates(name, "2026", candidate).rate) +
+        " ／ 2022 " + percent.format(firstMapRates(name, "2022", candidate).rate) + "）"
+      : year + " 年最高票 " + winners.join("、") + " " + numbers.format(high) + " 票（" +
+        percent.format(high / valid) + "），有效票 " + numbers.format(valid) + " 張";
+    detail.replaceChildren(element("strong", name + "村"), element("span", summary));
+  }
+
+  const key = document.querySelector("#first-map-key");
+  const items = compare ? [["得票率下降", "#aa532f"], ["持平", "#eef1ec"], ["得票率上升", "#255a9c"]] : [...legend];
+  key.replaceChildren(...items.map(([name, color]) => {
+    const item = element("span", name);
+    const swatch = element("i");
+    swatch.style.backgroundColor = color;
+    swatch.setAttribute("aria-hidden", "true");
+    item.prepend(swatch);
+    return item;
+  }));
+}
+
+[firstMapLayer, firstMapPlace, firstMapCandidate].forEach(select => select.addEventListener("change", renderFirstMap));
+firstMap.addEventListener("click", event => {
+  const path = event.target.closest("[data-place]");
+  if (!path) return;
+  firstMapPlace.value = path.dataset.place;
+  renderFirstMap();
+});
+renderFirstMap();

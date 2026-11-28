@@ -125,3 +125,15 @@ footer p:last-child { margin-top: .65rem; }
 #results-2026 article { margin-top: 14px; }
 #results-2026 article h3 { font-size: 1rem; margin-bottom: 4px; }
 #results-2026 .caption { margin-top: 12px; }
+
+.first-map-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; gap: 16px; }
+#first-map-svg { display: block; width: 100%; height: clamp(240px, 43vw, 420px); background: #edf3f5; border-radius: 12px; }
+#first-map-svg path { cursor: pointer; stroke: white; stroke-width: 1.1px; vector-effect: non-scaling-stroke; fill-rule: evenodd; }
+#first-map-svg path.is-selected, #first-map-svg path:hover { stroke: #152821; stroke-width: 2.2px; }
+#first-map-detail { margin-top: 12px; }
+#first-map-detail span { display: block; }
+.first-map-key { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.first-map-key span { display: flex; align-items: center; gap: 4px; }
+.first-map-key i { display: inline-block; inline-size: .8rem; block-size: .8rem; border-radius: 3px; }
+#first-map-candidate-field[hidden] { display: none; }
+@media (max-width: 600px) { .first-map-layout { grid-template-columns: 1fr; } }
