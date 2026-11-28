@@ -23,6 +23,24 @@ const electorStatistics = [
   ["後寮村", 1030, 380, 926, 868]
 ];
 
+const votesByYear = {
+  "2022": {names: candidates, rows: villages},
+  "2026": {
+    names: ["陳建財", "洪進來", "許清安", "陳宗壁", "顏志華"],
+    rows: [
+  ["芳苑", 430, 33, 208, 92, 77, 20],
+  ["芳中", 198, 16, 105, 35, 27, 15],
+  ["仁愛", 367, 30, 182, 64, 75, 16],
+  ["信義", 243, 61, 118, 30, 16, 18],
+  ["三合", 1380, 24, 277, 305, 632, 142],
+  ["新街", 454, 6, 106, 237, 57, 48],
+  ["永興", 804, 22, 221, 456, 71, 34],
+  ["後寮", 485, 6, 105, 156, 133, 85],
+    ]
+  }
+};
+const votesYear = document.querySelector("#votes-year");
+
 const groups = [
   ["芳苑四村", villages.slice(0, 4)],
   ["三合", [villages[4]]],
@@ -57,11 +75,12 @@ function barRow(label, value, fraction) {
 }
 
 function drawVotes() {
+  const {rows} = votesByYear[votesYear.value];
   const column = candidateSelect.selectedIndex + 2;
-  const candidateVotes = sumColumn(villages, column);
+  const candidateVotes = sumColumn(rows, column);
   const metric = metricSelect.value;
-  const highest = Math.max(...villages.map(row => row[column]));
-  const bars = villages.map(row => {
+  const highest = Math.max(...rows.map(row => row[column]));
+  const bars = rows.map(row => {
     const [village, validVotes] = row;
     const votes = row[column];
     if (metric === "votes") return barRow(village, numbers.format(votes), votes / highest);
@@ -71,7 +90,7 @@ function drawVotes() {
   document.querySelector("#vote-bars").replaceChildren(...bars);
   const scale = metric === "votes" ? "橫條以此人最高村別票數為滿格" : "橫條以 100% 為滿格";
   document.querySelector("#chart-summary").textContent =
-    candidateSelect.value + "全區共 " + numbers.format(candidateVotes) + " 票 ／ " + scale;
+    votesYear.value + " 年・" + candidateSelect.value + "全區共 " + numbers.format(candidateVotes) + " 票 ／ " + scale;
 }
 
 function appendTableRow(section, values, header = false) {
@@ -113,11 +132,23 @@ appendTableRow(electorTable.tFoot, ["全區合計", sumColumn(electorStatistics,
   ...[1, 2, 3].map(column => sumColumn(electorStatistics, column))
 ]);
 
-appendTableRow(document.querySelector("#vote-table thead"), ["村別", "有效票", ...candidates], true);
-villages.forEach(row => appendTableRow(document.querySelector("#vote-table tbody"), row));
-appendTableRow(document.querySelector("#vote-table tfoot"),
-  ["全區合計", ...villages[0].slice(1).map((_, index) => sumColumn(villages, index + 1))]
-);
+function changeVotesYear() {
+  const {names, rows} = votesByYear[votesYear.value];
+  const previousCandidate = candidateSelect.value || "洪進來";
+  candidateSelect.replaceChildren(...names.map(name => new Option(name)));
+  candidateSelect.value = names.includes(previousCandidate) ? previousCandidate : names[0];
+
+  const table = document.querySelector("#vote-table");
+  table.caption.textContent = votesYear.value + " 年芳苑鄉第一選區有效票與候選人得票";
+  const body = table.tBodies[0];
+  [table.tHead, body, table.tFoot].forEach(section => section.replaceChildren());
+  appendTableRow(table.tHead, ["村別", "有效票", ...names], true);
+  rows.forEach(row => appendTableRow(body, row));
+  appendTableRow(table.tFoot, ["全區合計", ...rows[0].slice(1).map((_, index) => sumColumn(rows, index + 1))]);
+  drawVotes();
+}
+
+votesYear.addEventListener("change", changeVotesYear);
 candidateSelect.addEventListener("change", drawVotes);
 metricSelect.addEventListener("change", drawVotes);
 document.querySelector("#model-form").addEventListener("submit", event => {
@@ -128,5 +159,5 @@ document.querySelector("#reset").addEventListener("click", () => {
   modelInput.value = defaultTotal;
   drawAllocation(defaultTotal);
 });
-drawVotes();
+changeVotesYear();
 drawAllocation(defaultTotal);

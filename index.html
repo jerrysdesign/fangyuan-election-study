@@ -13,7 +13,7 @@
 <header class="top">
   <div class="wrap top-inner">
     <a class="brand" href="#main"><span aria-hidden="true">▥</span> 芳苑選區研究</a>
-    <nav aria-label="報告章節"><a href="#results-2026">2026 開票結果</a><a href="#electors">人口與選舉人數</a><a href="#regions">區域結構</a><a href="#votes">八村開票</a><a href="#observations">地方觀察</a><a href="#model">票量換算</a></nav>
+    <nav aria-label="報告章節"><a href="#results-2026">2026 開票結果</a><a href="#electors">人口與選舉人數</a><a href="#regions">區域結構</a><a href="#votes">八村開票圖表</a><a href="#observations">地方觀察</a><a href="#model">票量換算</a></nav>
   </div>
 </header>
 <main id="main">
@@ -113,15 +113,16 @@
     </section>
 
     <section class="section" id="votes" aria-labelledby="votes-title">
-      <div class="section-head"><div><p class="eyebrow">2022 年開票紀錄</p><h2 id="votes-title">八村開票比較</h2></div><p>切換候選人與分母，查看票數、村內得票率，或每一村對該候選人總得票的貢獻。</p></div>
+      <div class="section-head"><div><p class="eyebrow">2026 ／ 2022</p><h2 id="votes-title">八村開票圖表</h2></div><p>切換候選人與分母，查看票數、村內得票率，或每一村對該候選人總得票的貢獻。</p></div>
       <div class="panel">
         <div class="controls">
-          <label for="candidate">2022 年候選人<select id="candidate"><option>洪進來</option><option>陳宗壁</option><option>許清安</option><option>洪江懷</option><option>陳國基</option><option>黃雪梨</option></select></label>
+          <label for="votes-year">開票年度<select id="votes-year"><option value="2026">2026 年</option><option value="2022">2022 年</option></select></label>
+          <label for="candidate">候選人<select id="candidate"></select></label>
           <label for="metric">顯示方式<select id="metric"><option value="votes">得票數</option><option value="village">村內得票率</option><option value="candidate">占個人全區得票</option></select></label>
         </div>
         <p id="chart-summary" class="summary" aria-live="polite"></p>
         <ul class="bars" id="vote-bars" aria-label="各村比較"></ul>
-        <details><summary>查看八村完整開票表</summary><div class="table-scroll" tabindex="0" role="region" aria-label="八村開票表，可橫向捲動"><table id="vote-table"><caption>2022 年芳苑鄉第一選區有效票與候選人得票</caption><thead></thead><tbody></tbody><tfoot></tfoot></table></div></details>
+        <details><summary>查看八村完整開票表</summary><div class="table-scroll" tabindex="0" role="region" aria-label="八村開票表，可橫向捲動"><table id="vote-table"><caption>芳苑鄉第一選區有效票與候選人得票</caption><thead></thead><tbody></tbody><tfoot></tfoot></table></div></details>
       </div>
     </section>
 
