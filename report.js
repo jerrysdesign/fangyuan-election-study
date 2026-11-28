@@ -11,16 +11,16 @@ const villages = [
   ["永興", 785, 197, 115, 226, 103, 95, 49],
   ["後寮", 565, 72, 82, 65, 37, 268, 41]
 ];
-// Village, October 2026 population, October 2026 households, 2022 electors.
+// Village, October 2026 population, October 2026 households, 2022 electors, 2026 electors.
 const electorStatistics = [
-  ["芳苑村", 953, 387, 898],
-  ["芳中村", 396, 171, 385],
-  ["仁愛村", 746, 307, 703],
-  ["信義村", 496, 193, 498],
-  ["三合村", 2321, 898, 1995],
-  ["新街村", 729, 327, 738],
-  ["永興村", 1345, 443, 1275],
-  ["後寮村", 1030, 380, 926]
+  ["芳苑村", 953, 387, 898, 858],
+  ["芳中村", 396, 171, 385, 359],
+  ["仁愛村", 746, 307, 703, 641],
+  ["信義村", 496, 193, 498, 441],
+  ["三合村", 2321, 898, 1995, 1979],
+  ["新街村", 729, 327, 738, 672],
+  ["永興村", 1345, 443, 1275, 1184],
+  ["後寮村", 1030, 380, 926, 868]
 ];
 
 const groups = [
@@ -106,10 +106,10 @@ function drawAllocation(total) {
 
 const electorTable = document.querySelector("#elector-table");
 const electorRows = electorTable.tBodies[0];
-electorStatistics.forEach(([village, population, households, previousElectors]) =>
-  appendTableRow(electorRows, [village, "待公告", population, households, previousElectors])
+electorStatistics.forEach(([village, population, households, previousElectors, currentElectors]) =>
+  appendTableRow(electorRows, [village, currentElectors, population, households, previousElectors, currentElectors])
 );
-appendTableRow(electorTable.tFoot, ["全區合計", "待公告",
+appendTableRow(electorTable.tFoot, ["全區合計", sumColumn(electorStatistics, 4),
   ...[1, 2, 3].map(column => sumColumn(electorStatistics, column))
 ]);
 
